@@ -27,7 +27,12 @@ Object.defineProperty(google.script, 'run', { get: function(){
 """ % API
 html = open('Index.html', encoding='utf-8').read()
 html = html.replace('<base target="_top">\n', '')
-html = html.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>Feria ACJ</title>', 1)
+html = html.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>Feria ACJ</title>\n'
+  '<meta name="description" content="Guardias de feria de la Agencia de Comunicación Judicial. Tocá tu nombre y anotate.">\n'
+  '<meta property="og:title" content="Feria ACJ">\n'
+  '<meta property="og:description" content="Guardias de feria · Agencia de Comunicación Judicial. Tocá tu nombre y anotate.">\n'
+  '<meta property="og:url" content="https://acj2026.github.io/feria-acj/">\n'
+  '<meta property="og:type" content="website">', 1)
 i = html.index('<script>')
 html = html[:i] + shim + html[i:]
 open(sys.argv[1], 'w', encoding='utf-8').write(html)
