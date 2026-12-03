@@ -187,12 +187,13 @@ function vistaMes(mes){
     h += '<div class="card admin"><h3>Admin</h3><div class="btns">';
     if (abierta) h += '<button class="btn" onclick="accion(\'cerrarInsc\',\''+mes+'\')">Cerrar inscripción</button>';
     if (cerrada) {
-      h += '<button class="btn" '+(m.sorteado||hayG?'disabled':'')+' onclick="accion(\'sortear\',\''+mes+'\')">🎲 Sortear y asignar</button>';
+      h += '<button class="btn" '+(m.sorteado||hayG?'disabled':'')+' onclick="accion(\'sortear\',\''+mes+'\')">✅ Asignar guardias</button>';
       h += '<button class="btn" '+(hayG?'':'disabled')+' onclick="accion(\'cerrarFeria\',\''+mes+'\')">Cerrar feria → historial</button>';
       h += '<button class="btn sec" onclick="accion(\'abrirInsc\',\''+mes+'\')">Reabrir inscripción</button>';
     }
     if (mes==='Enero' && m.estado!=='abierta') h += '<button class="btn sec" '+(hayG?'':'disabled')+' onclick="accion(\'rrhh\')">📄 Planilla RRHH</button>';
     h += '</div>';
+    if (cerrada && !m.sorteado && !hayG) h += '<p class="ayuda">"Asignar guardias" reparte según lo que pidió cada uno y sortea <b>solo si hay más pedidos que lugares</b>. Si ya se pusieron de acuerdo, podés tildar las guardias a mano en la tabla.</p>';
     if (m.estado==='finalizada') h += '<p class="ayuda">Ya está en el historial. La próxima feria se habilita sola.</p>';
     else if (m.sorteado) h += '<p class="ayuda">El sorteo ya se hizo (ver Historial). Las correcciones se hacen tildando a mano.</p>';
     h += '</div>';
@@ -264,7 +265,7 @@ function accion(que, mes){
   var m = mes ? D.meses[mes] : null;
   if (que==='cerrarInsc' && confirm('¿Cerrar la inscripción de '+m.feria+'? Nadie va a poder cambiar su pedido.')) llamar('cambiarInscripcion',[mes,false],function(){toast('Inscripción cerrada');});
   if (que==='abrirInsc' && confirm('¿Reabrir la inscripción de '+m.feria+'?')) llamar('cambiarInscripcion',[mes,true],function(){toast('Inscripción abierta');});
-  if (que==='sortear' && confirm('¿Hacer el sorteo de '+m.feria+'? Queda registrado y no se puede repetir.')) llamar('sortear',[mes],function(){toast('Sorteo hecho ✓'); });
+  if (que==='sortear' && confirm('¿Asignar las guardias de '+m.feria+'? Si hay más pedidos que lugares se sortea. Queda registrado y no se puede repetir.')) llamar('sortear',[mes],function(){toast('Guardias asignadas ✓'); });
   if (que==='cerrarFeria' && confirm('¿Cerrar '+m.feria+'? Se agrega la fila T/N al historial de '+mes+'.')) llamar('cerrarFeria',[mes],function(){toast('Feria cerrada y guardada en el historial ✓');});
   if (que==='rrhh') llamar('planillaRRHH',[],function(r){ if(r.aviso) toast(r.aviso, true); window.open(r.url,'_blank'); });
 }
