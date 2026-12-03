@@ -271,7 +271,7 @@ function descargarPDF(mes){
     periodo = 'Periodo comprendido entre el ' + dd(1,'01') + ' al ' + dd(31,'01');
     cols    = ['Desde el ' + dd(1,'01') + '\nal ' + dd(15,'01'), 'Desde el ' + dd(16,'01') + '\nal ' + dd(31,'01')];
   } else {
-    titulo  = 'FERIA DE INVIERNO AÑO ' + anio;
+    titulo  = 'FERIA ESPECIAL AÑO ' + anio;
     periodo = 'Periodo comprendido: julio de ' + anio;
     cols    = [m.periodos[0], m.periodos[1]];
   }
@@ -315,7 +315,7 @@ function descargarPDF(mes){
   // Nota al pie
   doc.setFontSize(11);
   doc.text(doc.splitTextToSize('(*) Completar la prestación de servicios, según el periodo a trabajar por SI/NO.', 160), 26, 252);
-  doc.save((mes==='Enero' ? 'Feria Anual Ordinaria ' : 'Feria de invierno ') + m.feria + ' - ACJ.pdf');
+  doc.save((mes==='Enero' ? 'Feria Anual Ordinaria ' : 'Feria Especial ') + m.feria + ' - ACJ.pdf');
 }
 
 function accion(que, mes){
