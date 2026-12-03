@@ -4,9 +4,276 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Feria ACJ</title>
-<style>html,body{margin:0;height:100%;background:#1f4e79}iframe{border:0;width:100%;height:100%;display:block}</style>
+<style>
+  :root { --azul:#1f4e79; --verde:#1e8e3e; --amarillo:#f2a600; --rojo:#d93025; --gris:#6b7280; --borde:#e5e7eb; --fondo:#f5f7fa; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--fondo); color:#111827; font-size:16px; }
+  header { background:var(--azul); color:#fff; padding:14px 16px 10px; }
+  header h1 { margin:0; font-size:19px; }
+  header .sub { font-size:13px; opacity:.85; margin-top:2px; }
+  header .yo { font-size:13px; margin-top:8px; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  header .yo span { background:rgba(255,255,255,.15); padding:3px 9px; border-radius:12px; }
+  header .yo button { border:1px solid rgba(255,255,255,.7); background:none; color:#fff; border-radius:12px; padding:4px 11px; font-size:13px; cursor:pointer; }
+  header .yo button.fuerte { background:#fff; color:var(--azul); border-color:#fff; font-weight:600; }
+  input.campo { width:100%; font-size:18px; padding:12px; border:1px solid #cbd5e1; border-radius:10px; margin:6px 0 10px; }
+  nav { display:flex; background:#fff; border-bottom:1px solid var(--borde); position:sticky; top:0; z-index:2; }
+  nav button { flex:1; border:0; background:none; padding:13px 4px; font-size:15px; color:var(--gris); border-bottom:3px solid transparent; cursor:pointer; }
+  nav button.on { color:var(--azul); border-bottom-color:var(--azul); font-weight:600; }
+  .dot { display:inline-block; width:9px; height:9px; border-radius:50%; margin-left:5px; vertical-align:middle; }
+  main { max-width:560px; margin:0 auto; padding:12px; }
+  .card { background:#fff; border:1px solid var(--borde); border-radius:12px; padding:14px; margin-bottom:12px; }
+  .titulo { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+  .titulo h2 { margin:0; font-size:20px; }
+  .badge { font-size:12px; padding:3px 9px; border-radius:10px; white-space:nowrap; }
+  .b-abierta { background:#e6f4ea; color:var(--verde); }
+  .b-cerrada { background:#fef3e0; color:#9a6700; }
+  .b-finalizada { background:#eceff1; color:var(--gris); }
+  .semaforo { display:flex; gap:10px; align-items:flex-start; margin-top:12px; padding:10px; border-radius:10px; background:var(--fondo); }
+  .luz { width:18px; height:18px; border-radius:50%; flex:none; margin-top:2px; }
+  .semaforo b { display:block; }
+  .semaforo small { color:var(--gris); }
+  table { width:100%; border-collapse:collapse; }
+  th { font-size:13px; color:var(--gris); font-weight:600; padding:6px 4px; text-align:center; }
+  th:first-child { text-align:left; }
+  td { border-top:1px solid var(--borde); padding:6px 4px; text-align:center; }
+  td:first-child { text-align:left; font-weight:500; }
+  tr.yo td { background:#eef4fb; }
+  tr.yo td:first-child { border-left:3px solid var(--azul); }
+  .estrella { color:var(--amarillo); }
+  .fecha { display:block; font-size:11px; color:var(--gris); font-weight:400; }
+  .chk { width:46px; height:46px; border-radius:10px; border:2px solid #cbd5e1; background:#fff; font-size:24px; line-height:42px; color:#fff; cursor:pointer; padding:0; }
+  .chk.on { background:var(--azul); border-color:var(--azul); }
+  .chk.guardia.on { background:var(--verde); border-color:var(--verde); }
+  .chk:disabled { cursor:default; opacity:.55; }
+  .chk.on:disabled { opacity:.85; }
+  .pidio { display:block; font-size:10px; color:var(--gris); margin-top:2px; }
+  tfoot td { font-size:12px; color:var(--gris); border-top:2px solid var(--borde); }
+  .lleno { color:var(--rojo); font-weight:600; }
+  .ayuda { font-size:13px; color:var(--gris); margin:10px 0 0; }
+  .admin h3 { margin:0 0 8px; font-size:15px; }
+  .btns { display:flex; flex-wrap:wrap; gap:8px; }
+  .btn { border:0; border-radius:10px; padding:11px 14px; font-size:15px; cursor:pointer; background:var(--azul); color:#fff; }
+  .btn.sec { background:#fff; color:var(--azul); border:1px solid var(--azul); }
+  .btn:disabled { opacity:.45; cursor:default; }
+  .hist-fila { border-top:1px solid var(--borde); padding:10px 0; }
+  .hist-fila:first-of-type { border-top:0; }
+  .chips { display:flex; flex-wrap:wrap; gap:5px; margin:6px 0; }
+  .chip { font-size:12px; padding:3px 8px; border-radius:10px; }
+  .chip.T { background:#e6f4ea; color:var(--verde); }
+  .chip.N { background:#eceff1; color:var(--gris); }
+  .nota { font-size:13px; color:#374151; }
+  .cargando { text-align:center; color:var(--gris); padding:40px 0; }
+  #toast { position:fixed; left:50%; bottom:18px; transform:translateX(-50%); background:#111827; color:#fff; padding:10px 16px; border-radius:10px; font-size:14px; max-width:92%; display:none; z-index:9; }
+  #toast.error { background:var(--rojo); }
+  a { color:var(--azul); }
+</style>
 </head>
 <body>
-<iframe src="https://script.google.com/macros/s/AKfycbzTb_SfTWiWBYS-185zIslQ-ImcFyG-sBHFRcWFMSoS-tTJ3gesgl7q0qGyPDlT2OP4/exec" title="Feria ACJ"></iframe>
+<header>
+  <h1>Feria ACJ</h1>
+  <div class="sub">Guardias de feria · Agencia de Comunicación Judicial · Poder Judicial del Chubut</div>
+  <div class="yo" id="yo">…</div>
+</header>
+<nav id="tabs"></nav>
+<main id="app"><div class="cargando">Cargando…</div></main>
+<div id="toast"></div>
+
+<script>
+/* Conecta la página con la planilla (Apps Script) sin pantallas de Google. */
+var API_URL = 'https://script.google.com/macros/s/AKfycbzTb_SfTWiWBYS-185zIslQ-ImcFyG-sBHFRcWFMSoS-tTJ3gesgl7q0qGyPDlT2OP4/exec';
+function api(accion, args){
+  var url = API_URL + '?accion=' + encodeURIComponent(accion) + '&args=' + encodeURIComponent(JSON.stringify(args || [])) + '&_=' + Date.now();
+  return fetch(url, { redirect: 'follow' })
+    .then(function(r){ if (!r.ok) throw new Error('No se pudo conectar (' + r.status + ')'); return r.json(); })
+    .then(function(j){ if (!j.ok) throw new Error(j.error); return j.data; });
+}
+window.google = { script: {} };
+Object.defineProperty(google.script, 'run', { get: function(){
+  var ok = function(){}, fail = function(){};
+  var base = {
+    withSuccessHandler: function(f){ ok = f; return proxy; },
+    withFailureHandler: function(f){ fail = f; return proxy; }
+  };
+  var proxy = new Proxy(base, { get: function(t, name){
+    if (name in t) return t[name];
+    return function(){ var args = Array.prototype.slice.call(arguments); api(name, args).then(function(d){ ok(d); }, function(e){ fail(e); }); };
+  }});
+  return proxy;
+}});
+</script>
+<script>
+var D = null, TAB = 'Enero', OCUPADO = false;
+var CLAVE = ''; try { CLAVE = localStorage.getItem('gf_clave') || ''; } catch(e) {}
+function guardarClave(c){ CLAVE = c || ''; try { if (c) localStorage.setItem('gf_clave', c); else localStorage.removeItem('gf_clave'); } catch(e) {} }
+var COLORES = { verde:'#1e8e3e', amarillo:'#f2a600', rojo:'#d93025', gris:'#9ca3af' };
+
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+function lista(a){ return a.length<2 ? a.join('') : a.slice(0,-1).join(', ')+' y '+a[a.length-1]; }
+function toast(msg, err){ var t=document.getElementById('toast'); t.textContent=msg; t.className=err?'error':''; t.style.display='block'; clearTimeout(t._h); t._h=setTimeout(function(){t.style.display='none';}, err?6000:2500); }
+
+function llamar(fn, args, ok){
+  if (OCUPADO) return; OCUPADO = true; document.body.style.cursor='wait';
+  var r = google.script.run.withSuccessHandler(function(res){ OCUPADO=false; document.body.style.cursor=''; if(res && res.meses) D=res; if(ok) ok(res); render(); })
+    .withFailureHandler(function(e){ OCUPADO=false; document.body.style.cursor=''; toast((e && e.message) || String(e), true); render(); });
+  r[fn].apply(r, [CLAVE].concat(args || []));
+}
+
+function semaforo(m){
+  var hayGuardias = m.nombres.some(function(n){ return m.guardias[n][0]||m.guardias[n][1]; });
+  var prio = m.nombres.filter(function(n){ return m.prioridad[n]; });
+  var int = m.nombres.filter(function(n){ return m.pedidos[n][0]||m.pedidos[n][1]; });
+  var conP = int.filter(function(n){ return m.prioridad[n]; });
+  var sub = '⭐ Prioridad: ' + (prio.length ? lista(prio) : 'nadie') + '.';
+  var lug = function(x){ return x===1 ? '1 lugar' : x+' lugares'; };
+  if (m.estado==='finalizada') return { c:'gris', t:'Feria cerrada y pasada al historial', s:sub };
+  if (hayGuardias) return { c:'verde', t:'Guardias definidas', s:sub };
+  if (!int.length) return { c:'gris', t:'Todavía nadie se anotó', s:lug(m.cupos)+'. '+sub };
+  if (conP.length > m.cupos) return { c:'rojo', t:'Hay que sortear entre los que tienen prioridad', s:conP.length+' con prioridad para '+m.cupos+' lugares. '+sub };
+  if (int.length > m.cupos) return { c:'amarillo', t:'Entran los que tienen prioridad; se sortea'+(m.cupos-conP.length===1?' ':'n ')+lug(m.cupos-conP.length)+' entre el resto', s:int.length+(int.length===1?' anotado para ':' anotados para ')+m.cupos+' lugares. '+sub };
+  return { c:'verde', t:'Alcanza para todos, no hace falta sorteo', s:int.length+(int.length===1?' anotado para ':' anotados para ')+m.cupos+' lugares. '+sub };
+}
+
+function renderTabs(){
+  var h = '';
+  ['Enero','Julio'].forEach(function(mes){
+    var c = D ? COLORES[semaforo(D.meses[mes]).c] : '#ccc';
+    h += '<button class="'+(TAB===mes?'on':'')+'" onclick="ir(\''+mes+'\')">'+mes+'<span class="dot" style="background:'+c+'"></span></button>';
+  });
+  h += '<button class="'+(TAB==='Historial'?'on':'')+'" onclick="ir(\'Historial\')">Historial</button>';
+  document.getElementById('tabs').innerHTML = h;
+}
+function ir(t){ TAB=t; render(); window.scrollTo(0,0); }
+
+function render(){
+  if (!D) return;
+  var u = D.usuario;
+  if (CLAVE && !u.admin) guardarClave('');
+  document.getElementById('yo').innerHTML = u.admin
+    ? '<span>Modo admin</span><button onclick="salirAdmin()">Salir de admin</button>' : '';
+  renderTabs();
+  document.getElementById('app').innerHTML = TAB==='Historial' ? vistaHistorial() : vistaMes(TAB);
+}
+
+function vistaMes(mes){
+  var m = D.meses[mes], u = D.usuario;
+  var abierta = m.estado==='abierta', cerrada = m.estado==='cerrada';
+  var modoGuardia = !abierta;
+  var s = semaforo(m);
+  var estTxt = abierta ? 'Inscripción abierta' : cerrada ? 'Inscripción cerrada' : 'Finalizada';
+  var h = '<div class="card"><div class="titulo"><h2>'+esc(m.feria)+'</h2><span class="badge b-'+m.estado+'">'+estTxt+'</span></div>'+
+    '<div class="semaforo"><span class="luz" style="background:'+COLORES[s.c]+'"></span><div><b>'+esc(s.t)+'</b><small>'+esc(s.s)+'</small></div></div></div>';
+
+  h += '<div class="card"><table><thead><tr><th>'+(modoGuardia?'Guardias':'¿Cuándo querés trabajar?')+'</th>';
+  m.periodos.forEach(function(p){ h += '<th>'+esc(p)+'</th>'; });
+  h += '</tr></thead><tbody>';
+  m.nombres.forEach(function(n, i){
+    var esYo = n===u.nombre;
+    h += '<tr class="'+(esYo?'yo':'')+'"><td>'+esc(n)+(m.prioridad[n]?' <span class="estrella" title="Tiene prioridad">⭐</span>':'')+
+      (abierta && m.cargado[n] ? '<span class="fecha">cargó '+esc(m.cargado[n].slice(0,5))+'</span>' : '')+'</td>';
+    [0,1].forEach(function(k){
+      var on, puede;
+      if (!modoGuardia){ on = m.pedidos[n][k]; puede = true; }
+      else { on = m.guardias[n][k]; puede = u.admin && cerrada; }
+      h += '<td><button class="chk'+(modoGuardia?' guardia':'')+(on?' on':'')+'" '+(puede?'':'disabled ')+
+        'onclick="tocar(\''+mes+'\','+i+','+k+')">'+(on?'✓':'')+'</button>'+
+        (modoGuardia && m.pedidos[n][k] ? '<span class="pidio">pidió</span>' : '')+'</td>';
+    });
+    h += '</tr>';
+  });
+  h += '</tbody><tfoot><tr><td></td>';
+  [0,1].forEach(function(k){
+    var pidieron = m.nombres.filter(function(n){ return m.pedidos[n][k]; }).length;
+    var asign = m.nombres.filter(function(n){ return m.guardias[n][k]; }).length;
+    h += '<td>'+(modoGuardia ? '<span class="'+(asign>=m.max?'lleno':'')+'">'+asign+'/'+m.max+'</span> de guardia' : pidieron+(pidieron===1?' pidió':' pidieron'))+'</td>';
+  });
+  h += '</tr></tfoot></table>';
+  if (abierta) h += '<p class="ayuda">'+'<b>Tocá las casillas de tu nombre</b> en el período en que querés trabajar. '+
+      (mes==='Enero' ? 'Los dos tildados = mes completo. ' : 'Las dos tildadas = te da igual cuál. ')+
+      'Nada tildado = no trabajás. Podés cambiarlo hasta que se cierre la inscripción. Máximo '+m.max+' personas de guardia por período.</p>';
+  else h += '<p class="ayuda">✓ verde = trabaja ese período. "pidió" = lo que se anotó cada uno.'+(u.admin && cerrada ? ' Como admin podés tildar o destildar guardias (máximo '+m.max+' por período).' : '')+'</p>';
+  h += '</div>';
+
+  if (!u.admin) h += '<p class="ayuda" style="text-align:center"><a href="#" onclick="entrarAdmin();return false;">Soy admin</a></p>';
+  if (u.admin) {
+    var hayG = m.nombres.some(function(n){ return m.guardias[n][0]||m.guardias[n][1]; });
+    h += '<div class="card admin"><h3>Admin</h3><div class="btns">';
+    if (abierta) h += '<button class="btn" onclick="accion(\'cerrarInsc\',\''+mes+'\')">Cerrar inscripción</button>';
+    if (cerrada) {
+      h += '<button class="btn" '+(m.sorteado||hayG?'disabled':'')+' onclick="accion(\'sortear\',\''+mes+'\')">🎲 Sortear y asignar</button>';
+      h += '<button class="btn" '+(hayG?'':'disabled')+' onclick="accion(\'cerrarFeria\',\''+mes+'\')">Cerrar feria → historial</button>';
+      h += '<button class="btn sec" onclick="accion(\'abrirInsc\',\''+mes+'\')">Reabrir inscripción</button>';
+    }
+    if (mes==='Enero' && m.estado!=='abierta') h += '<button class="btn sec" '+(hayG?'':'disabled')+' onclick="accion(\'rrhh\')">📄 Planilla RRHH</button>';
+    h += '</div>';
+    if (m.estado==='finalizada') h += '<p class="ayuda">Ya está en el historial. La próxima feria se habilita sola.</p>';
+    else if (m.sorteado) h += '<p class="ayuda">El sorteo ya se hizo (ver Historial). Las correcciones se hacen tildando a mano.</p>';
+    h += '</div>';
+  }
+  return h;
+}
+
+function entrarAdmin(){
+  var c = prompt('Clave de admin:');
+  if (!c) return;
+  google.script.run.withSuccessHandler(function(){ guardarClave(c); llamar('getData', [], function(){ toast('Modo admin activado'); }); })
+    .withFailureHandler(function(e){ toast((e&&e.message)||e, true); }).probarClave(c);
+}
+function salirAdmin(){ guardarClave(''); D.usuario.admin = false; render(); }
+
+function tocar(mes, i, k){
+  var m = D.meses[mes], n = m.nombres[i];
+  if (m.estado==='abierta'){
+    var p = m.pedidos[n].slice(); p[k] = !p[k];
+    m.pedidos[n] = p; render(); // respuesta inmediata
+    llamar('guardarPedido', [mes, n, p[0], p[1]], function(){ toast('Guardado ✓'); });
+  } else {
+    var on = !m.guardias[n][k];
+    if (on && m.nombres.filter(function(x){ return x!==n && m.guardias[x][k]; }).length >= m.max){
+      toast('Ya hay '+m.max+' personas en '+m.periodos[k]+'. Es el máximo.', true); return;
+    }
+    llamar('asignarGuardia', [mes, n, k, on], function(){ toast('Guardado ✓'); });
+  }
+}
+
+function accion(que, mes){
+  var m = mes ? D.meses[mes] : null;
+  if (que==='cerrarInsc' && confirm('¿Cerrar la inscripción de '+m.feria+'? Nadie va a poder cambiar su pedido.')) llamar('cambiarInscripcion',[mes,false],function(){toast('Inscripción cerrada');});
+  if (que==='abrirInsc' && confirm('¿Reabrir la inscripción de '+m.feria+'?')) llamar('cambiarInscripcion',[mes,true],function(){toast('Inscripción abierta');});
+  if (que==='sortear' && confirm('¿Hacer el sorteo de '+m.feria+'? Queda registrado y no se puede repetir.')) llamar('sortear',[mes],function(){toast('Sorteo hecho ✓'); });
+  if (que==='cerrarFeria' && confirm('¿Cerrar '+m.feria+'? Se agrega la fila T/N al historial de '+mes+'.')) llamar('cerrarFeria',[mes],function(){toast('Feria cerrada y guardada en el historial ✓');});
+  if (que==='rrhh') llamar('planillaRRHH',[],function(r){ if(r.aviso) toast(r.aviso, true); window.open(r.url,'_blank'); });
+}
+
+function vistaHistorial(){
+  var h = '';
+  ['Enero','Julio'].forEach(function(mes){
+    var m = D.meses[mes];
+    h += '<div class="card"><h2 style="margin:0 0 6px;font-size:18px">'+mes+'</h2>';
+    var filas = m.historial.slice().reverse();
+    if (!filas.length) h += '<p class="ayuda">Sin ferias registradas.</p>';
+    filas.forEach(function(f){
+      h += '<div class="hist-fila"><b>'+esc(f.feria)+'</b><div class="chips">';
+      m.nombres.forEach(function(n,i){ var v=String(f.vals[i]||'').trim().toUpperCase(); h += '<span class="chip '+(v==='T'?'T':'N')+'">'+esc(n)+' '+(v==='T'?'✓':'—')+'</span>'; });
+      h += '</div>'+(f.notas?'<div class="nota">'+esc(f.notas)+'</div>':'')+'</div>';
+    });
+    h += '</div>';
+  });
+  h += '<div class="card"><h2 style="margin:0 0 6px;font-size:18px">🎲 Sorteos</h2>';
+  if (!D.sorteos.length) h += '<p class="ayuda">Todavía no se hizo ningún sorteo desde la app.</p>';
+  D.sorteos.slice().reverse().forEach(function(s){
+    h += '<div class="hist-fila"><b>'+esc(s.feria)+'</b> <small style="color:#6b7280">· '+esc(s.fecha)+' · por '+esc(s.hechoPor)+'</small>'+
+      '<div class="nota" style="margin-top:4px">'+esc(s.participantes)+'</div><div class="nota"><b>'+esc(s.ganadores)+'</b></div></div>';
+  });
+  h += '</div><p class="ayuda" style="text-align:center">✓ = trabajó · — = no trabajó. <a href="'+esc(D.planilla)+'" target="_blank">Abrir planilla</a></p>';
+  return h;
+}
+
+google.script.run.withSuccessHandler(function(d){ D=d; render(); })
+  .withFailureHandler(function(e){
+    document.getElementById('app').innerHTML = '<div class="card"><b>No pude abrir la planilla.</b><p class="ayuda">'+esc((e&&e.message)||e)+
+      '</p><p class="ayuda">Probá recargar la página en un rato. Si sigue, avisale a Ignacio o a Pablo.</p></div>';
+    document.getElementById('yo').textContent='';
+  }).getData(CLAVE);
+</script>
 </body>
 </html>
