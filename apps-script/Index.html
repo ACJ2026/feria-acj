@@ -177,7 +177,7 @@ function vistaMes(mes){
       (mes==='Enero' ? 'Los dos tildados = mes completo. ' : 'Las dos tildadas = te da igual cuál. ')+
       'Nada tildado = no trabajás. Podés cambiarlo hasta que se cierre la inscripción. Máximo '+m.max+' personas de guardia por período.</p>';
   if (m.nombres.some(function(n){ return m.guardias[n][0]||m.guardias[n][1]; }))
-    h += '<button class="btn pdf" onclick="descargarPDF(\''+mes+'\')">📄 Descargar PDF de las guardias</button>';
+    h += '<button class="btn pdf" onclick="descargarPDF(\''+mes+'\')">📄 Descargar PDF para RRHH</button>';
   if (!abierta) h += '<p class="ayuda">✓ verde = trabaja ese período. "pidió" = lo que se anotó cada uno.'+(u.admin && cerrada ? ' Como admin podés tildar o destildar guardias (máximo '+m.max+' por período).' : '')+'</p>';
   h += '</div>';
 
@@ -228,37 +228,65 @@ function tocar(mes, i, k){
   }
 }
 
+var LOGO_PJ = 'data:image/png;base64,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';
+
+/* PDF con el formato oficial de RRHH ("Feria Anual Ordinaria"). */
 function descargarPDF(mes){
   if (!window.jspdf) { toast('No se pudo cargar el generador de PDF. Probá recargar la página.', true); return; }
   var m = D.meses[mes], doc = new window.jspdf.jsPDF({ unit:'mm', format:'a4' });
-  var titulo = mes==='Enero' ? 'Feria Anual Ordinaria' : 'Feria de julio';
-  var x = [20, 62, 104, 152], y = 24, alto = 9;
-  doc.setFont('helvetica','bold'); doc.setFontSize(16); doc.text(titulo+' - '+m.feria, 20, y);
-  doc.setFont('helvetica','normal'); doc.setFontSize(11); doc.setTextColor(90);
-  doc.text('Agencia de Comunicación Judicial - Poder Judicial del Chubut', 20, y+7);
-  doc.setTextColor(0); y += 18;
-  doc.setFillColor(232,238,247); doc.rect(18, y-6, 174, alto, 'F');
-  doc.setFont('helvetica','bold'); doc.setFontSize(10);
-  ['Apellido','Nombre', m.periodos[0], m.periodos[1]].forEach(function(t,i){ doc.text(t, x[i], y); });
-  doc.setFont('helvetica','normal'); doc.setFontSize(11);
-  m.nombres.forEach(function(n){
-    y += alto;
-    doc.setDrawColor(220); doc.line(18, y-6, 192, y-6);
-    doc.text((D.apellidos && D.apellidos[n]) || '', x[0], y);
-    doc.text(n, x[1], y);
-    [0,1].forEach(function(k){
-      var si = m.guardias[n][k];
-      doc.setFont('helvetica', si ? 'bold' : 'normal');
-      doc.text(si ? 'SÍ' : 'NO', x[2+k], y);
-      doc.setFont('helvetica','normal');
-    });
+  var anio = Number((m.feria.match(/\d{4}/)||[])[0]) || new Date().getFullYear();
+  var dd = function(d, mm){ return ('0'+d).slice(-2)+'/'+mm+'/'+anio; };
+  var titulo, periodo, cols;
+  if (mes === 'Enero') {
+    titulo  = 'FERIA ANUAL ORDINARIA AÑO ' + (anio - 1);
+    periodo = 'Periodo comprendido entre el ' + dd(1,'01') + ' al ' + dd(31,'01');
+    cols    = ['Desde el ' + dd(1,'01') + '\nal ' + dd(15,'01'), 'Desde el ' + dd(16,'01') + '\nal ' + dd(31,'01')];
+  } else {
+    titulo  = 'FERIA DE INVIERNO AÑO ' + anio;
+    periodo = 'Periodo comprendido: julio de ' + anio;
+    cols    = [m.periodos[0], m.periodos[1]];
+  }
+  var W = 210, X0 = 14, X1 = 196, cx = [X0, 57, 96, 146, X1];
+  // Logo
+  try { doc.addImage(LOGO_PJ, 'PNG', 12, 12, 32, 30); } catch(e) {}
+  // Título subrayado
+  doc.setFont('courier','bold'); doc.setFontSize(15);
+  doc.text(titulo, W/2, 62, { align:'center' });
+  var tw = doc.getTextWidth(titulo); doc.setLineWidth(0.4); doc.line(W/2 - tw/2, 63.2, W/2 + tw/2, 63.2);
+  // Período
+  doc.setFont('courier','normal'); doc.setFontSize(14);
+  doc.text(doc.splitTextToSize(periodo, 150), W/2, 72, { align:'center' });
+  // Organismo
+  doc.setFont('courier','bold'); doc.setFontSize(10);
+  doc.text('ORGANISMO:', X0, 99);
+  doc.setFont('courier','normal');
+  doc.text('Agencia de Comunicación Judicial', X0 + 24, 99);
+  doc.setLineWidth(0.3); doc.line(X0, 101, X1, 101); doc.line(X0, 102.2, X1, 102.2);
+  // Encabezado de la tabla
+  var yA = 109, yB = 119, yC = 129.5, fila = 5.8, filas = 18;
+  doc.setLineWidth(0.25);
+  doc.rect(cx[2], yA, cx[4]-cx[2], yB-yA);
+  doc.setFont('courier','bold'); doc.setFontSize(10);
+  doc.text('PRESTA SERVICIOS (*)', (cx[2]+cx[4])/2, yA+6, { align:'center' });
+  [[0,'Apellido'],[1,'Nombre']].forEach(function(c){ doc.text(c[1], (cx[c[0]]+cx[c[0]+1])/2, (yB+yC)/2+1.2, { align:'center' }); });
+  [0,1].forEach(function(k){ doc.text(cols[k].split('\n'), (cx[2+k]+cx[3+k])/2, yB+4.3, { align:'center' }); });
+  // Grilla
+  var yFin = yC + fila*filas;
+  doc.line(X0, yB, X0, yFin); for (var i=1;i<5;i++) doc.line(cx[i], yB, cx[i], yFin);
+  doc.line(X0, yB, cx[2], yB);
+  for (var r=0; r<=filas; r++) doc.line(X0, yC + r*fila, X1, yC + r*fila);
+  // Filas
+  doc.setFont('courier','normal'); doc.setFontSize(10);
+  m.nombres.forEach(function(n, i){
+    var y = yC + i*fila + 4.2;
+    doc.text(((D.apellidos && D.apellidos[n]) || '').toUpperCase(), cx[0]+2, y);
+    doc.text(n.toUpperCase(), cx[1]+2, y);
+    [0,1].forEach(function(k){ doc.text(m.guardias[n][k] ? 'SI' : 'NO', (cx[2+k]+cx[3+k])/2, y, { align:'center' }); });
   });
-  doc.line(18, y+3, 192, y+3);
-  y += 14; doc.setFontSize(9); doc.setTextColor(90);
-  doc.text('Máximo 2 personas de guardia por período (1/3 de la dotación, Reglamento Interno General, Art. 20 a).', 20, y);
-  var hoy = new Date();
-  doc.text('Generado el '+('0'+hoy.getDate()).slice(-2)+'/'+('0'+(hoy.getMonth()+1)).slice(-2)+'/'+hoy.getFullYear()+' desde Feria ACJ.', 20, y+5);
-  doc.save('Feria ACJ - '+m.feria+'.pdf');
+  // Nota al pie
+  doc.setFontSize(11);
+  doc.text(doc.splitTextToSize('(*) Completar la prestación de servicios, según el periodo a trabajar por SI/NO.', 160), 26, 252);
+  doc.save((mes==='Enero' ? 'Feria Anual Ordinaria ' : 'Feria de invierno ') + m.feria + ' - ACJ.pdf');
 }
 
 function accion(que, mes){
