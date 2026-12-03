@@ -274,7 +274,9 @@ function getData(clave) {
       historial: e.inf.historial
     };
   });
-  return { usuario, meses, sorteos, planilla: ss_().getUrl() };
+  const apellidos = {};
+  integrantes_().forEach(i => { apellidos[i.nombre] = i.apellido; });
+  return { usuario, meses, sorteos, apellidos, planilla: ss_().getUrl() };
 }
 
 /** Cada integrante tilda/destilda sus períodos. Los admins pueden cargar por otros. */

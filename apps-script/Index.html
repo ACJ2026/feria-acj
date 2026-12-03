@@ -48,6 +48,9 @@
   .pidio { display:block; font-size:10px; color:var(--gris); margin-top:2px; }
   tfoot td { font-size:12px; color:var(--gris); border-top:2px solid var(--borde); }
   .lleno { color:var(--rojo); font-weight:600; }
+  .exceso { color:#b45309; font-weight:600; }
+  .aviso { background:#fff7e6; border:1px solid #f2c46d; color:#7a4b00; border-radius:10px; padding:10px; font-size:14px; margin-top:10px; }
+  .btn.pdf { width:100%; margin-top:12px; background:var(--verde); }
   .ayuda { font-size:13px; color:var(--gris); margin:10px 0 0; }
   .admin h3 { margin:0 0 8px; font-size:15px; }
   .btns { display:flex; flex-wrap:wrap; gap:8px; }
@@ -66,6 +69,7 @@
   #toast.error { background:var(--rojo); }
   a { color:var(--azul); }
 </style>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
 </head>
 <body>
 <header>
@@ -85,7 +89,7 @@ var COLORES = { verde:'#1e8e3e', amarillo:'#f2a600', rojo:'#d93025', gris:'#9ca3
 
 function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
 function lista(a){ return a.length<2 ? a.join('') : a.slice(0,-1).join(', ')+' y '+a[a.length-1]; }
-function toast(msg, err){ var t=document.getElementById('toast'); t.textContent=msg; t.className=err?'error':''; t.style.display='block'; clearTimeout(t._h); t._h=setTimeout(function(){t.style.display='none';}, err?6000:2500); }
+function toast(msg, err){ var t=document.getElementById('toast'); t.textContent=msg; t.className=err?'error':''; t.style.display='block'; clearTimeout(t._h); t._h=setTimeout(function(){t.style.display='none';}, (err||msg.length>40)?7000:2500); }
 
 function llamar(fn, args, ok){
   if (OCUPADO) return; OCUPADO = true; document.body.style.cursor='wait';
@@ -160,13 +164,21 @@ function vistaMes(mes){
   [0,1].forEach(function(k){
     var pidieron = m.nombres.filter(function(n){ return m.pedidos[n][k]; }).length;
     var asign = m.nombres.filter(function(n){ return m.guardias[n][k]; }).length;
-    h += '<td>'+(modoGuardia ? '<span class="'+(asign>=m.max?'lleno':'')+'">'+asign+'/'+m.max+'</span> de guardia' : pidieron+(pidieron===1?' pidió':' pidieron'))+'</td>';
+    h += '<td>'+(modoGuardia ? '<span class="'+(asign>=m.max?'lleno':'')+'">'+asign+'/'+m.max+'</span> de guardia' : (pidieron>m.max ? '<span class="exceso">'+pidieron+' pidieron · máx. '+m.max+'</span>' : pidieron+(pidieron===1?' pidió':' pidieron')))+'</td>';
   });
   h += '</tr></tfoot></table>';
+  if (abierta) {
+    var excedidos = [0,1].filter(function(k){ return m.nombres.filter(function(n){ return m.pedidos[n][k]; }).length > m.max; });
+    if (excedidos.length) h += '<div class="aviso">⚠️ En <b>'+excedidos.map(function(k){ return m.periodos[k]; }).join(' y ')+'</b> pidieron más de '+m.max+
+      ' personas. Solo pueden trabajar '+m.max+' a la vez (máximo 1/3 de la dotación, Reglamento Interno General, Art. 20 a). '+
+      'No hace falta que nadie se baje: al cerrar la inscripción se reparte primero por prioridad (⭐) y, si sigue sobrando gente, por sorteo. Quien quede afuera puede ir al otro período si hay lugar.</div>';
+  }
   if (abierta) h += '<p class="ayuda">'+'<b>Tocá las casillas de tu nombre</b> en el período en que querés trabajar. '+
       (mes==='Enero' ? 'Los dos tildados = mes completo. ' : 'Las dos tildadas = te da igual cuál. ')+
       'Nada tildado = no trabajás. Podés cambiarlo hasta que se cierre la inscripción. Máximo '+m.max+' personas de guardia por período.</p>';
-  else h += '<p class="ayuda">✓ verde = trabaja ese período. "pidió" = lo que se anotó cada uno.'+(u.admin && cerrada ? ' Como admin podés tildar o destildar guardias (máximo '+m.max+' por período).' : '')+'</p>';
+  if (m.nombres.some(function(n){ return m.guardias[n][0]||m.guardias[n][1]; }))
+    h += '<button class="btn pdf" onclick="descargarPDF(\''+mes+'\')">📄 Descargar PDF de las guardias</button>';
+  if (!abierta) h += '<p class="ayuda">✓ verde = trabaja ese período. "pidió" = lo que se anotó cada uno.'+(u.admin && cerrada ? ' Como admin podés tildar o destildar guardias (máximo '+m.max+' por período).' : '')+'</p>';
   h += '</div>';
 
   if (!u.admin) h += '<p class="ayuda" style="text-align:center"><a href="#" onclick="entrarAdmin();return false;">Soy admin</a></p>';
@@ -201,14 +213,51 @@ function tocar(mes, i, k){
   if (m.estado==='abierta'){
     var p = m.pedidos[n].slice(); p[k] = !p[k];
     m.pedidos[n] = p; render(); // respuesta inmediata
-    llamar('guardarPedido', [mes, n, p[0], p[1]], function(){ toast('Guardado ✓'); });
+    var otros = m.nombres.filter(function(x){ return x!==n && m.pedidos[x][k]; }).length;
+    var msg = (p[k] && otros >= m.max)
+      ? 'Guardado ✓ Ojo: en '+m.periodos[k]+' ya pidieron '+otros+' y el máximo es '+m.max+'. Se define por prioridad y sorteo.'
+      : 'Guardado ✓';
+    llamar('guardarPedido', [mes, n, p[0], p[1]], function(){ toast(msg); });
   } else {
     var on = !m.guardias[n][k];
     if (on && m.nombres.filter(function(x){ return x!==n && m.guardias[x][k]; }).length >= m.max){
-      toast('Ya hay '+m.max+' personas en '+m.periodos[k]+'. Es el máximo.', true); return;
+      toast('No se puede: ya hay '+m.max+' personas de guardia en '+m.periodos[k]+'. Es el máximo (1/3 de la dotación, Art. 20 a). Destildá a alguien primero.', true); return;
     }
     llamar('asignarGuardia', [mes, n, k, on], function(){ toast('Guardado ✓'); });
   }
+}
+
+function descargarPDF(mes){
+  if (!window.jspdf) { toast('No se pudo cargar el generador de PDF. Probá recargar la página.', true); return; }
+  var m = D.meses[mes], doc = new window.jspdf.jsPDF({ unit:'mm', format:'a4' });
+  var titulo = mes==='Enero' ? 'Feria Anual Ordinaria' : 'Feria de julio';
+  var x = [20, 62, 104, 152], y = 24, alto = 9;
+  doc.setFont('helvetica','bold'); doc.setFontSize(16); doc.text(titulo+' - '+m.feria, 20, y);
+  doc.setFont('helvetica','normal'); doc.setFontSize(11); doc.setTextColor(90);
+  doc.text('Agencia de Comunicación Judicial - Poder Judicial del Chubut', 20, y+7);
+  doc.setTextColor(0); y += 18;
+  doc.setFillColor(232,238,247); doc.rect(18, y-6, 174, alto, 'F');
+  doc.setFont('helvetica','bold'); doc.setFontSize(10);
+  ['Apellido','Nombre', m.periodos[0], m.periodos[1]].forEach(function(t,i){ doc.text(t, x[i], y); });
+  doc.setFont('helvetica','normal'); doc.setFontSize(11);
+  m.nombres.forEach(function(n){
+    y += alto;
+    doc.setDrawColor(220); doc.line(18, y-6, 192, y-6);
+    doc.text((D.apellidos && D.apellidos[n]) || '', x[0], y);
+    doc.text(n, x[1], y);
+    [0,1].forEach(function(k){
+      var si = m.guardias[n][k];
+      doc.setFont('helvetica', si ? 'bold' : 'normal');
+      doc.text(si ? 'SÍ' : 'NO', x[2+k], y);
+      doc.setFont('helvetica','normal');
+    });
+  });
+  doc.line(18, y+3, 192, y+3);
+  y += 14; doc.setFontSize(9); doc.setTextColor(90);
+  doc.text('Máximo 2 personas de guardia por período (1/3 de la dotación, Reglamento Interno General, Art. 20 a).', 20, y);
+  var hoy = new Date();
+  doc.text('Generado el '+('0'+hoy.getDate()).slice(-2)+'/'+('0'+(hoy.getMonth()+1)).slice(-2)+'/'+hoy.getFullYear()+' desde Feria ACJ.', 20, y+5);
+  doc.save('Feria ACJ - '+m.feria+'.pdf');
 }
 
 function accion(que, mes){

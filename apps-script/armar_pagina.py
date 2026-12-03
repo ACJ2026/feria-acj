@@ -33,6 +33,7 @@ html = html.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n<meta nam
   '<meta property="og:description" content="Guardias de feria · Agencia de Comunicación Judicial. Tocá tu nombre y anotate.">\n'
   '<meta property="og:url" content="https://acj2026.github.io/feria-acj/">\n'
   '<meta property="og:type" content="website">', 1)
+html = html.replace('https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js', 'jspdf.umd.min.js')
 i = html.index('<script>')
 html = html[:i] + shim + html[i:]
 open(sys.argv[1], 'w', encoding='utf-8').write(html)
