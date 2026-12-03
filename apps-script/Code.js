@@ -121,6 +121,24 @@ function conLock_(fn) {
   try { return fn(); } finally { lock.releaseLock(); }
 }
 
+const MESES_ES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+
+/** "Enero 2028" aunque la planilla lo haya convertido en fecha. */
+function textoFeria_(v) {
+  if (v instanceof Date) {
+    const d = new Date(Utilities.formatDate(v, 'America/Argentina/Buenos_Aires', "yyyy-MM-dd'T'12:00:00"));
+    return MESES_ES[d.getMonth()] + ' ' + d.getFullYear();
+  }
+  return String(v || '').trim();
+}
+
+/** Agrega una fila al final, con la primera columna (Feria) guardada como texto. */
+function agregarFila_(sh, fila) {
+  const r = sh.getLastRow() + 1;
+  sh.getRange(r, 1).setNumberFormat('@');
+  sh.getRange(r, 1, 1, fila.length).setValues([fila]);
+}
+
 function fmtFecha_(d) {
   if (!(d instanceof Date)) return String(d || '');
   return Utilities.formatDate(d, 'America/Argentina/Buenos_Aires', 'dd/MM/yyyy HH:mm');
@@ -190,7 +208,7 @@ function solicitudes_(feria) {
   const out = {};
   for (let i = 1; i < t.vals.length; i++) {
     const r = t.vals[i];
-    if (String(r[0]).trim() === feria) {
+    if (textoFeria_(r[0]) === feria) {
       out[String(r[1]).trim()] = { fila: i + 1, quiere: String(r[2]), pref: r[3], fecha: r[4], asignado: r[5] };
     }
   }
@@ -200,7 +218,7 @@ function solicitudes_(feria) {
 function sorteos_() {
   const t = tabla_('Sorteos', H_SORT);
   return t.vals.slice(1).filter(r => String(r[0]).trim()).map(r => ({
-    feria: String(r[0]), fecha: fmtFecha_(r[1]), participantes: String(r[2]),
+    feria: textoFeria_(r[0]), fecha: fmtFecha_(r[1]), participantes: String(r[2]),
     ganadores: String(r[3]), hechoPor: String(r[4])
   }));
 }
@@ -268,8 +286,8 @@ function guardarPedido(clave, mes, nombre, p1, p2) {
     const sh = hoja_('Solicitudes', H_SOL);
     const fila = [e.inf.feria, nombre, (p1 || p2) ? 'Sí' : 'No', encodePref_(mes, !!p1, !!p2), new Date()];
     const s = e.sol[nombre];
-    if (s) sh.getRange(s.fila, 1, 1, 5).setValues([fila]);
-    else sh.appendRow(fila.concat(['']));
+    if (s) { sh.getRange(s.fila, 1).setNumberFormat('@'); sh.getRange(s.fila, 1, 1, 5).setValues([fila]); }
+    else agregarFila_(sh, fila.concat(['']));
   });
   return getData(clave);
 }
@@ -303,7 +321,7 @@ function asignarGuardia(clave, mes, nombre, k, on) {
     const sh = hoja_('Solicitudes', H_SOL);
     const s = e.sol[nombre];
     if (s) sh.getRange(s.fila, 6).setValue(encodeAsig_(mes, g[0], g[1]));
-    else sh.appendRow([e.inf.feria, nombre, 'No', '', new Date(), encodeAsig_(mes, g[0], g[1])]);
+    else agregarFila_(sh, [e.inf.feria, nombre, 'No', '', new Date(), encodeAsig_(mes, g[0], g[1])]);
   });
   return getData(clave);
 }
@@ -353,7 +371,7 @@ function sortear(clave, mes) {
       const txt = encodeAsig_(mes, asig[n][0], asig[n][1]);
       const s = e.sol[n];
       if (s) sh.getRange(s.fila, 6).setValue(txt);
-      else if (txt) sh.appendRow([feria, n, 'No', '', new Date(), txt]);
+      else if (txt) agregarFila_(sh, [feria, n, 'No', '', new Date(), txt]);
     });
 
     // Registro del sorteo
@@ -364,7 +382,7 @@ function sortear(clave, mes) {
     if (!huboSorteo) part += ' Alcanzó para todos (sin sorteo de lugares).';
     let gan = [0, 1].map(k => CORTO[mes][k] + ': ' + (lista_(inf.nombres.filter(n => asig[n][k])) || 'nadie')).join('. ') + '.';
     if (afuera.length) gan += ' No entraron: ' + lista_(afuera) + '.';
-    hoja_('Sorteos', H_SORT).appendRow([feria, new Date(), part, gan, u.nombre]);
+    agregarFila_(hoja_('Sorteos', H_SORT), [feria, new Date(), part, gan, u.nombre]);
   });
   return getData(clave);
 }
@@ -396,6 +414,7 @@ function cerrarFeria(clave, mes) {
       inf.sh.getRange(inf.ultimaConDatos, 1, 1, inf.ancho)
         .copyTo(inf.sh.getRange(destino, 1, 1, inf.ancho), SpreadsheetApp.CopyPasteType.PASTE_FORMAT, false);
     }
+    inf.sh.getRange(destino, 1).setNumberFormat('@');
     inf.sh.getRange(destino, 1, 1, inf.ancho).setValues([fila]);
     setEstado_(feria, 'finalizada');
   });
