@@ -176,8 +176,7 @@ function vistaMes(mes){
   if (abierta) h += '<p class="ayuda">'+'<b>Tocá las casillas de tu nombre</b> en el período en que querés trabajar. '+
       (mes==='Enero' ? 'Los dos tildados = mes completo. ' : 'Las dos tildadas = te da igual cuál. ')+
       'Nada tildado = no trabajás. Podés cambiarlo hasta que se cierre la inscripción. Máximo '+m.max+' personas de guardia por período.</p>';
-  if (m.nombres.some(function(n){ return m.guardias[n][0]||m.guardias[n][1]; }))
-    h += '<button class="btn pdf" onclick="descargarPDF(\''+mes+'\')">📄 Descargar PDF para RRHH</button>';
+  h += '<button class="btn pdf" onclick="descargarPDF(\''+mes+'\')">📄 Descargar PDF para RRHH</button>';
   if (!abierta) h += '<p class="ayuda">✓ verde = trabaja ese período. "pidió" = lo que se anotó cada uno.'+(u.admin && cerrada ? ' Como admin podés tildar o destildar guardias (máximo '+m.max+' por período).' : '')+'</p>';
   h += '</div>';
 
@@ -233,7 +232,14 @@ var LOGO_PJ = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAOkAAADdCAAAAAB7twq
 /* PDF con el formato oficial de RRHH ("Feria Anual Ordinaria"). */
 function descargarPDF(mes){
   if (!window.jspdf) { toast('No se pudo cargar el generador de PDF. Probá recargar la página.', true); return; }
-  var m = D.meses[mes], doc = new window.jspdf.jsPDF({ unit:'mm', format:'a4' });
+  var m = D.meses[mes];
+  if (!m.nombres.some(function(n){ return m.guardias[n][0]||m.guardias[n][1]; })) {
+    toast(m.estado==='abierta'
+      ? 'Todavía no hay guardias asignadas. Primero el admin toca "Cerrar inscripción" y después "Asignar guardias"; ahí se arma el PDF.'
+      : 'Falta asignar las guardias: el admin toca "Asignar guardias" (o las tilda a mano) y después se arma el PDF.', true);
+    return;
+  }
+  var doc = new window.jspdf.jsPDF({ unit:'mm', format:'a4' });
   var anio = Number((m.feria.match(/\d{4}/)||[])[0]) || new Date().getFullYear();
   var dd = function(d, mm){ return ('0'+d).slice(-2)+'/'+mm+'/'+anio; };
   var titulo, periodo, cols;
