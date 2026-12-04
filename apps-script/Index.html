@@ -110,6 +110,13 @@ function semaforo(m){
   if (!int.length) return { c:'gris', t:'Todavía nadie se anotó', s:lug(m.cupos)+'. '+sub };
   if (conP.length > m.cupos) return { c:'rojo', t:'Hay que sortear entre los que tienen prioridad', s:conP.length+' con prioridad para '+m.cupos+' lugares. '+sub };
   if (int.length > m.cupos) return { c:'amarillo', t:'Entran los que tienen prioridad; se sortea'+(m.cupos-conP.length===1?' ':'n ')+lug(m.cupos-conP.length)+' entre el resto', s:int.length+(int.length===1?' anotado para ':' anotados para ')+m.cupos+' lugares. '+sub };
+  var llenos = [0,1].filter(function(k){ return m.nombres.filter(function(n){ return m.pedidos[n][k] && !(m.pedidos[n][0] && m.pedidos[n][1]); }).length > m.max; });
+  if (llenos.length) {
+    var k = llenos[0], enK = m.nombres.filter(function(n){ return m.pedidos[n][k] && !m.pedidos[n][1-k]; });
+    var sinP = enK.filter(function(n){ return !m.prioridad[n]; });
+    return { c:'amarillo', t:'Alcanzan los lugares, pero en '+m.periodos[k]+' hay '+enK.length+' para '+m.max,
+      s:(sinP.length ? 'Sin ⭐ en ese período: '+lista(sinP)+'. Quien quede afuera pasa a la otra quincena (si son varios, se sortea quién). ' : '')+sub };
+  }
   return { c:'verde', t:'Alcanza para todos, no hace falta sorteo', s:int.length+(int.length===1?' anotado para ':' anotados para ')+m.cupos+' lugares. '+sub };
 }
 
@@ -208,6 +215,27 @@ function entrarAdmin(){
 }
 function salirAdmin(){ guardarClave(''); D.usuario.admin = false; render(); }
 
+/* Los toques se guardan en fila, en orden, sin perder ninguno aunque se toque rápido. */
+var COLA = Promise.resolve(), PENDIENTES = 0;
+function guardarEnFila(mes, n, p, msg){
+  PENDIENTES++;
+  COLA = COLA.then(function(){ return new Promise(function(listo){
+    google.script.run
+      .withSuccessHandler(function(d){
+        PENDIENTES--;
+        if (!PENDIENTES) { if (d && d.meses) D = d; render(); toast(msg); }
+        listo();
+      })
+      .withFailureHandler(function(e){
+        PENDIENTES--;
+        toast((e && e.message) || String(e), true);
+        if (!PENDIENTES) google.script.run.withSuccessHandler(function(d){ D = d; render(); }).getData(CLAVE);
+        listo();
+      })
+      .guardarPedido(CLAVE, mes, n, p[0], p[1]);
+  }); });
+}
+
 function tocar(mes, i, k){
   var m = D.meses[mes], n = m.nombres[i];
   if (m.estado==='abierta'){
@@ -217,7 +245,7 @@ function tocar(mes, i, k){
     var msg = (p[k] && otros >= m.max)
       ? 'Guardado ✓ Ojo: en '+m.periodos[k]+' ya pidieron '+otros+' y el máximo es '+m.max+'. Se define por prioridad y sorteo.'
       : 'Guardado ✓';
-    llamar('guardarPedido', [mes, n, p[0], p[1]], function(){ toast(msg); });
+    guardarEnFila(mes, n, p, msg);
   } else {
     var on = !m.guardias[n][k];
     if (on && m.nombres.filter(function(x){ return x!==n && m.guardias[x][k]; }).length >= m.max){
